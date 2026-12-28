@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { TemplateProcessor, TemplateContext } from '../../../src/services/template/processor';
 import { Template, MessageTemplate } from '../../../src/services/template/types';
 import { Mustache } from '../../../src/services/template/minimal';
+import { buildConversationExecutionContext } from '../../../src/utils/prompt-variables';
 import {
   variableExtractionTemplate,
   variableExtractionTemplateEn,
@@ -280,6 +281,24 @@ describe('TemplateProcessor (Simplified)', () => {
       expect(messages).toEqual([
         { role: 'system', content: 'Use model openai/gpt-4o' },
         { role: 'user', content: `Translate: A sign reading "Tom & Jerry's" <neon> a=b` },
+      ]);
+    });
+
+    it.each([
+      ['a placeholder', 'Write a poem about {{topic}}.'],
+      ['JSX', "<p style={{ color: 'red' }}>Hi</p>"],
+      ['a Handlebars block', '{{#if ok}}yes{{/if}}'],
+      ['an unclosed tag', 'Start with {{ to open'],
+    ])('should send a variable value with %s as the workspace shows it', (_name, value) => {
+      const variables = { prompt: value };
+      // The workspace renders the messages first and then passes them on with the variables.
+      const { renderedMessages } = buildConversationExecutionContext(
+        [{ role: 'user' as const, content: 'Improve: {{prompt}}' }],
+        variables,
+      );
+
+      expect(TemplateProcessor.processConversationMessages(renderedMessages, variables)).toEqual([
+        { role: 'user', content: `Improve: ${value}` },
       ]);
     });
   });
