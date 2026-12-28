@@ -1281,7 +1281,6 @@ type VariantTestInput = {
     modelKey: string
     resolvedVersion: number
     tools: ToolDefinition[]
-    variables: Record<string, string>
 }
 
 const getVariantTestInput = (id: TestVariantId): VariantTestInput | null => {
@@ -1342,7 +1341,6 @@ const getVariantTestInput = (id: TestVariantId): VariantTestInput | null => {
         modelKey,
         resolvedVersion: resolved.resolvedVersion,
         tools,
-        variables,
     }
 }
 
@@ -1405,7 +1403,7 @@ const runVariant = async (
             {
                 modelKey: input.modelKey,
                 messages: input.messages,
-                variables: input.variables,
+                variables: {}, // already rendered in getVariantTestInput
                 tools: input.tools,
             },
             {
